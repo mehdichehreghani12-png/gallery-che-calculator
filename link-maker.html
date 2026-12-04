@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لینک‌ساز گالری طلای چه</title>
+<style>
+*{box-sizing:border-box}
+body{
+ font-family:tahoma,Arial;
+ background:#f7f4ed;
+ padding:18px;
+ color:#29251f;
+}
+.card{
+ max-width:440px;
+ margin:30px auto;
+ background:white;
+ padding:24px;
+ border-radius:18px;
+ box-shadow:0 3px 15px #0001;
+}
+h2{text-align:center;color:#92702c}
+p{text-align:center;color:#777;font-size:13px}
+label{font-weight:bold;font-size:14px}
+input{
+ width:100%;
+ padding:14px;
+ margin:9px 0 18px;
+ border:1px solid #ddd;
+ border-radius:9px;
+ font-size:17px;
+}
+button{
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:10px;
+ background:#92702c;
+ color:white;
+ font-size:16px;
+ margin-top:8px;
+}
+#output{
+ display:none;
+ background:#faf7ef;
+ padding:15px;
+ border-radius:10px;
+ margin-top:20px;
+ overflow-wrap:anywhere;
+ line-height:2;
+}
+.secondary{background:#315c42}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h2>گالری طلای چه</h2>
+<p>لینک‌ساز اختصاصی محصولات طلا</p>
+
+<label>وزن طلا (گرم)</label>
+<input id="weight" type="text" inputmode="decimal"
+placeholder="مثلاً 2.350">
+
+<label>اجرت (درصد)</label>
+<input id="wage" type="text" inputmode="decimal"
+placeholder="مثلاً 7">
+
+<button onclick="makeLink()">ساخت لینک محصول</button>
+
+<div id="output">
+<b>لینک اختصاصی محصول شما:</b>
+<div id="link" style="margin-top:10px"></div>
+<button class="secondary" onclick="copyLink()">کپی لینک</button>
+</div>
+</div>
+
+<script>
+const baseURL =
+'https://mehdichehreghani12-png.github.io/gallery-che-calculator/';
+
+function numberValue(value){
+ return Number(
+  value.trim()
+   .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+   .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+   .replace(/٫/g,'.')
+   .replace(/,/g,'.')
+ );
+}
+
+function makeLink(){
+
+ const weight = numberValue(
+  document.getElementById('weight').value
+ );
+
+ const wage = numberValue(
+  document.getElementById('wage').value
+ );
+
+ if(!Number.isFinite(weight) || weight<=0 ||
+    !Number.isFinite(wage) || wage<0){
+  alert('لطفاً وزن و اجرت را درست وارد کنید.');
+  return;
+ }
+
+ const url = baseURL +
+ '?weight=' + encodeURIComponent(weight) +
+ '&wage=' + encodeURIComponent(wage);
+
+ document.getElementById('link').textContent = url;
+ document.getElementById('output').style.display = 'block';
+
+ window.generatedLink = url;
+}
+
+async function copyLink(){
+ try{
+  await navigator.clipboard.writeText(window.generatedLink);
+  alert('لینک با موفقیت کپی شد.');
+ }catch(e){
+  const input=document.createElement('textarea');
+  input.value=window.generatedLink;
+  document.body.appendChild(input);
+  input.select();
+  document.execCommand('copy');
+  input.remove();
+  alert('لینک کپی شد.');
+ }
+}
+</script>
+
+</body>
+</html>
