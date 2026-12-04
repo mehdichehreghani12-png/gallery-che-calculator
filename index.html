@@ -49,6 +49,14 @@ let goldRate = 0;
 const money = n =>
   Math.round(n).toLocaleString('fa-IR') + ' تومان';
 
+function row(title,value){
+  return `<div class="line"><span>${title}</span><span>${money(value)}</span></div>`;
+}
+
+function textRow(title,value){
+  return `<div class="line"><span>${title}</span><span>${value}</span></div>`;
+}
+
 async function loadRate(){
   const status = document.getElementById('rateStatus');
   try{
@@ -64,10 +72,6 @@ async function loadRate(){
   }
 }
 
-function row(title,value){
-  return `<div class="line"><span>${title}</span><span>${money(value)}</span></div>`;
-}
-
 function calculate(){
   const weight = Number(document.getElementById('weight').value);
   const wage = Number(document.getElementById('wage').value);
@@ -80,14 +84,11 @@ function calculate(){
     return;
   }
 
-  // قیمت گالری طلای چه
   const gold = weight * goldRate;
   const ownWage = gold * wage / 100;
-  const ownProfit = 0;
-  const ownTax = 0;
   const ownTotal = gold + ownWage;
 
-  // سایر طلافروشی‌ها: اجرت دقیقاً ۳ واحد درصد بیشتر
+  // اجرت سایر طلافروشی‌ها دقیقاً ۳ واحد درصد بیشتر است
   const otherWagePercent = wage + 3;
   const otherWage = gold * otherWagePercent / 100;
   const otherProfit = (gold + otherWage) * 7.5 / 100;
@@ -100,17 +101,18 @@ function calculate(){
   out.innerHTML = `
     <div class="result">
       <h3>قیمت در گالری طلای چه</h3>
-      ${row('وزن طلا: '+weight+' گرم',gold)}
+      ${textRow('وزن طلا',weight+' گرم')}
       ${row('نرخ هر گرم طلا',goldRate)}
       ${row('اصل طلا',gold)}
       ${row('اجرت '+wage+'٪',ownWage)}
-      ${row('سود ۰٪',ownProfit)}
-      ${row('مالیات ۰٪',ownTax)}
+      ${row('سود ۰٪',0)}
+      ${row('مالیات ۰٪',0)}
       <div class="line total"><span>قیمت نهایی</span><span>${money(ownTotal)}</span></div>
     </div>
 
     <div class="result">
       <h3>مقایسه با سایر طلافروشی‌ها</h3>
+      ${textRow('وزن طلا',weight+' گرم')}
       ${row('اصل طلا',gold)}
       ${row('اجرت '+otherWagePercent+'٪',otherWage)}
       ${row('سود ۷٫۵٪',otherProfit)}
