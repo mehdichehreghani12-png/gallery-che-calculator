@@ -41,7 +41,8 @@ button{
  color:white;
  border:0;
  border-radius:10px;
- font-size:17px
+ font-size:17px;
+ cursor:pointer
 }
 .result{
  background:#faf7ef;
@@ -94,24 +95,23 @@ button{
 </div>
 
 <label>وزن طلا (گرم)</label>
-<input
- id="weight"
- type="number"
- step="0.001"
- placeholder="مثلاً 2.350"
->
+<input id="weight" type="number" step="0.001" placeholder="مثلاً 2.350">
 
 <label>اجرت گالری طلای چه (درصد)</label>
-<input
- id="wage"
- type="number"
- step="0.1"
- placeholder="مثلاً 7"
->
+<input id="wage" type="number" step="0.1" placeholder="مثلاً 7">
 
 <button onclick="calculate()">محاسبه قیمت</button>
 
 <div id="result" class="hidden"></div>
+
+<button
+ id="invoiceBtn"
+ onclick="createInvoice()"
+ class="hidden"
+ style="margin-top:12px;background:#4d6548"
+>
+صدور پیش‌فاکتور
+</button>
 
 <p class="small">
 محاسبات بر اساس نرخ روز طلای ۱۸ عیار انجام می‌شود.
@@ -123,13 +123,10 @@ button{
 
 let goldRate = 0;
 
-// دریافت وزن و اجرت از لینک اختصاصی محصول
 const params = new URLSearchParams(window.location.search);
-
 const productWeight = params.get('weight');
 const productWage = params.get('wage');
 
-// وارد کردن خودکار اطلاعات محصول
 if(productWeight !== null){
  document.getElementById('weight').value = productWeight;
 }
@@ -138,7 +135,6 @@ if(productWage !== null){
  document.getElementById('wage').value = productWage;
 }
 
-// تبدیل اعداد به تومان
 const money = n =>
  Math.round(n).toLocaleString('fa-IR') + ' تومان';
 
@@ -184,7 +180,6 @@ async function loadRate(){
    'نرخ هر گرم طلای ۱۸ عیار: <b>'+
    money(goldRate)+'</b>';
 
-  // محاسبه خودکار در لینک محصول
   if(productWeight !== null && productWage !== null){
    calculate();
   }
@@ -199,8 +194,8 @@ async function loadRate(){
  }
 }
 
-// محاسبه قیمت
-function calculate(){
+// محاسبه اطلاعات
+function getCalculation(){
 
  const weight = Number(
   document.getElementById('weight').value
@@ -210,8 +205,6 @@ function calculate(){
   document.getElementById('wage').value
  );
 
- const out = document.getElementById('result');
-
  if(
   !Number.isFinite(weight) ||
   weight<=0 ||
@@ -219,7 +212,48 @@ function calculate(){
   wage<0 ||
   goldRate<=0
  ){
+  return null;
+ }
 
+ const gold = weight * goldRate;
+ const ownWage = gold * wage / 100;
+ const ownTotal = gold + ownWage;
+
+ const otherWagePercent = wage + 3;
+ const otherWage = gold * otherWagePercent / 100;
+ const otherProfit = (gold + otherWage) * 7.5 / 100;
+ const otherTax = (otherWage + otherProfit) * 10 / 100;
+ const otherTotal = gold + otherWage + otherProfit + otherTax;
+
+ const saving = otherTotal - ownTotal;
+
+ return {
+  weight,
+  wage,
+  gold,
+  ownWage,
+  ownTotal,
+  otherWagePercent,
+  otherWage,
+  otherProfit,
+  otherTax,
+  otherTotal,
+  saving,
+  rate:goldRate
+ };
+}
+
+// نمایش محاسبات
+function calculate(){
+
+ const out = document.getElementById('result');
+ const invoiceBtn = document.getElementById('invoiceBtn');
+
+ const c = getCalculation();
+
+ if(!c){
+
+  invoiceBtn.classList.add('hidden');
   out.classList.remove('hidden');
 
   out.innerHTML = `
@@ -230,33 +264,8 @@ function calculate(){
   return;
  }
 
- // قیمت اصل طلا
- const gold = weight * goldRate;
-
- // محاسبه گالری طلای چه
- const ownWage = gold * wage / 100;
-
- const ownTotal = gold + ownWage;
-
- // محاسبه سایر طلافروشی‌ها
- const otherWagePercent = wage + 3;
-
- const otherWage =
-  gold * otherWagePercent / 100;
-
- const otherProfit =
-  (gold + otherWage) * 7.5 / 100;
-
- const otherTax =
-  (otherWage + otherProfit) * 10 / 100;
-
- const otherTotal =
-  gold + otherWage + otherProfit + otherTax;
-
- // میزان صرفه‌جویی مشتری
- const saving = otherTotal - ownTotal;
-
  out.classList.remove('hidden');
+ invoiceBtn.classList.remove('hidden');
 
  out.innerHTML = `
 
@@ -264,21 +273,16 @@ function calculate(){
 
  <h3>قیمت در گالری طلای چه</h3>
 
- ${textRow('وزن طلا',weight+' گرم')}
-
- ${row('نرخ هر گرم طلا',goldRate)}
-
- ${row('اصل طلا',gold)}
-
- ${row('اجرت '+wage+'٪',ownWage)}
-
+ ${textRow('وزن طلا',c.weight+' گرم')}
+ ${row('نرخ هر گرم طلا',c.rate)}
+ ${row('اصل طلا',c.gold)}
+ ${row('اجرت '+c.wage+'٪',c.ownWage)}
  ${row('سود ۰٪',0)}
-
  ${row('مالیات ۰٪',0)}
 
  <div class="line total">
  <span>قیمت نهایی</span>
- <span>${money(ownTotal)}</span>
+ <span>${money(c.ownTotal)}</span>
  </div>
 
  </div>
@@ -287,34 +291,232 @@ function calculate(){
 
  <h3>مقایسه با سایر طلافروشی‌ها</h3>
 
- ${textRow('وزن طلا',weight+' گرم')}
-
- ${row('اصل طلا',gold)}
-
- ${row('اجرت ('+otherWagePercent+' درصد)',otherWage)}
-
- ${row('سود ۷٫۵٪',otherProfit)}
-
- ${row('مالیات ۱۰٪',otherTax)}
+ ${textRow('وزن طلا',c.weight+' گرم')}
+ ${row('اصل طلا',c.gold)}
+ ${row('اجرت ('+c.otherWagePercent+' درصد)',c.otherWage)}
+ ${row('سود ۷٫۵٪',c.otherProfit)}
+ ${row('مالیات ۱۰٪',c.otherTax)}
 
  <div class="line total">
  <span>قیمت نهایی</span>
- <span>${money(otherTotal)}</span>
+ <span>${money(c.otherTotal)}</span>
  </div>
 
  </div>
 
  <div class="result saving">
-
  میزان صرفه‌جویی شما
-
  <br>
-
- ${money(saving)}
-
+ ${money(c.saving)}
  </div>
 
  `;
+}
+
+// صدور پیش‌فاکتور
+function createInvoice(){
+
+ const c = getCalculation();
+
+ if(!c){
+  alert('ابتدا وزن و اجرت را وارد کنید و محاسبه قیمت را بزنید.');
+  return;
+ }
+
+ const customerName =
+  prompt('نام مشتری (اختیاری):','') || 'مشتری گرامی';
+
+ const invoiceNumber =
+  'CH-' + new Date().getTime().toString().slice(-8);
+
+ const dateText =
+  new Date().toLocaleDateString('fa-IR');
+
+ const invoiceWindow = window.open('', '_blank');
+
+ if(!invoiceWindow){
+  alert('مرورگر پنجره پیش‌فاکتور را مسدود کرده است. اجازه باز شدن پنجره‌ها را فعال کنید و دوباره امتحان کنید.');
+  return;
+ }
+
+ const invoiceHtml = `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پیش‌فاکتور گالری طلای چه</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ font-family:tahoma,Arial;
+ background:#f7f4ed;
+ color:#29251f;
+ padding:18px;
+ margin:0
+}
+.paper{
+ max-width:700px;
+ margin:20px auto;
+ background:#fff;
+ padding:28px;
+ border:1px solid #e6dcc5;
+ border-radius:14px
+}
+h1{
+ text-align:center;
+ color:#92702c;
+ font-size:24px;
+ margin:0 0 8px
+}
+.sub{
+ text-align:center;
+ color:#777;
+ margin:0 0 24px
+}
+.meta{
+ display:flex;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
+ background:#faf7ef;
+ padding:12px;
+ border-radius:8px;
+ margin-bottom:18px
+}
+table{
+ width:100%;
+ border-collapse:collapse;
+ margin:14px 0
+}
+td{
+ padding:12px 8px;
+ border-bottom:1px solid #e9e3d7
+}
+td:last-child{
+ text-align:left;
+ font-weight:bold
+}
+.total{
+ font-size:18px;
+ font-weight:bold;
+ color:#72551d;
+ background:#faf7ef
+}
+.note{
+ font-size:12px;
+ color:#777;
+ line-height:2;
+ margin-top:22px
+}
+.actions{
+ max-width:700px;
+ margin:0 auto 20px
+}
+.actions button{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:9px;
+ background:#92702c;
+ color:#fff;
+ font-size:16px
+}
+@media print{
+ body{background:#fff;padding:0}
+ .paper{
+  border:0;
+  margin:0 auto;
+  box-shadow:none
+ }
+ .actions{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<div class="paper">
+
+<h1>گالری طلای «چ»</h1>
+<p class="sub">پیش‌فاکتور محاسبه قیمت طلا</p>
+
+<div class="meta">
+<span>شماره: ${invoiceNumber}</span>
+<span>تاریخ: ${dateText}</span>
+<span>مشتری: ${escapeHtml(customerName)}</span>
+</div>
+
+<table>
+
+<tr>
+<td>وزن طلا</td>
+<td>${c.weight.toLocaleString('fa-IR')} گرم</td>
+</tr>
+
+<tr>
+<td>نرخ هر گرم طلای ۱۸ عیار</td>
+<td>${money(c.rate)}</td>
+</tr>
+
+<tr>
+<td>اصل طلا</td>
+<td>${money(c.gold)}</td>
+</tr>
+
+<tr>
+<td>اجرت (${c.wage.toLocaleString('fa-IR')}٪)</td>
+<td>${money(c.ownWage)}</td>
+</tr>
+
+<tr>
+<td>سود</td>
+<td>${money(0)}</td>
+</tr>
+
+<tr>
+<td>مالیات</td>
+<td>${money(0)}</td>
+</tr>
+
+<tr class="total">
+<td>مبلغ نهایی پیش‌فاکتور</td>
+<td>${money(c.ownTotal)}</td>
+</tr>
+
+</table>
+
+<p class="note">
+این برگه پیش‌فاکتور و برآورد قیمت بر اساس نرخ نمایش‌داده‌شده در زمان صدور است؛ فاکتور رسمی یا رسید پرداخت محسوب نمی‌شود. مبلغ نهایی ممکن است با تغییر نرخ طلا یا شرایط معامله تغییر کند.
+</p>
+
+</div>
+
+<div class="actions">
+<button onclick="window.print()">
+چاپ / ذخیره به صورت PDF
+</button>
+</div>
+
+</body>
+</html>`;
+
+ invoiceWindow.document.open();
+ invoiceWindow.document.write(invoiceHtml);
+ invoiceWindow.document.close();
+}
+
+// ایمن‌سازی نام مشتری
+function escapeHtml(value){
+
+ return String(value).replace(/[&<>"']/g, ch => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[ch]));
+
 }
 
 // شروع برنامه
