@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>گالری طلای چه | محاسبه قیمت طلا</title>
+<title>گالری طلای چ | ماشین حساب طلا</title>
 
 <style>
 *{box-sizing:border-box}
@@ -87,7 +87,7 @@ button{
 <body>
 <div class="card">
 
-<h2>گالری طلای چه</h2>
+<h2>گالری طلای چ</h2>
 <p class="subtitle">ماشین‌حساب آنلاین قیمت طلا</p>
 
 <div class="result" id="rateStatus">
@@ -97,19 +97,17 @@ button{
 <label>وزن طلا (گرم)</label>
 <input id="weight" type="number" step="0.001" placeholder="مثلاً 2.350">
 
-<label>اجرت گالری طلای چه (درصد)</label>
+<label>اجرت گالری طلای چ (درصد)</label>
 <input id="wage" type="number" step="0.1" placeholder="مثلاً 7">
 
 <button onclick="calculate()">محاسبه قیمت</button>
 
 <div id="result" class="hidden"></div>
 
-<button
- id="invoiceBtn"
+<button id="invoiceBtn"
  onclick="createInvoice()"
  class="hidden"
- style="margin-top:12px;background:#4d6548"
->
+ style="margin-top:12px;background:#4d6548">
 صدور پیش‌فاکتور
 </button>
 
@@ -120,7 +118,6 @@ button{
 </div>
 
 <script>
-
 let goldRate = 0;
 
 const params = new URLSearchParams(window.location.search);
@@ -130,7 +127,6 @@ const productWage = params.get('wage');
 if(productWeight !== null){
  document.getElementById('weight').value = productWeight;
 }
-
 if(productWage !== null){
  document.getElementById('wage').value = productWage;
 }
@@ -156,11 +152,9 @@ function textRow(title,value){
 
 // دریافت نرخ روز طلا
 async function loadRate(){
-
  const status = document.getElementById('rateStatus');
 
  try{
-
   const response = await fetch(
    './rate.json?t='+Date.now(),
    {cache:'no-store'}
@@ -169,7 +163,6 @@ async function loadRate(){
   if(!response.ok) throw new Error();
 
   const data = await response.json();
-
   goldRate = Number(data.rate);
 
   if(!Number.isFinite(goldRate) || goldRate<=0){
@@ -185,25 +178,16 @@ async function loadRate(){
   }
 
  }catch(error){
-
   goldRate = 0;
-
   status.innerText =
    'دریافت نرخ خودکار ناموفق بود. لطفاً بعداً دوباره امتحان کنید.';
-
  }
 }
 
 // محاسبه اطلاعات
 function getCalculation(){
-
- const weight = Number(
-  document.getElementById('weight').value
- );
-
- const wage = Number(
-  document.getElementById('wage').value
- );
+ const weight = Number(document.getElementById('weight').value);
+ const wage = Number(document.getElementById('wage').value);
 
  if(
   !Number.isFinite(weight) ||
@@ -245,22 +229,17 @@ function getCalculation(){
 
 // نمایش محاسبات
 function calculate(){
-
  const out = document.getElementById('result');
  const invoiceBtn = document.getElementById('invoiceBtn');
-
  const c = getCalculation();
 
  if(!c){
-
   invoiceBtn.classList.add('hidden');
   out.classList.remove('hidden');
-
   out.innerHTML = `
   <div class="result">
   لطفاً وزن و اجرت را درست وارد کنید و از دریافت نرخ طلا مطمئن شوید.
   </div>`;
-
   return;
  }
 
@@ -268,40 +247,31 @@ function calculate(){
  invoiceBtn.classList.remove('hidden');
 
  out.innerHTML = `
-
  <div class="result">
-
- <h3>قیمت در گالری طلای چه</h3>
-
+ <h3>قیمت در گالری طلای چ</h3>
  ${textRow('وزن طلا',c.weight+' گرم')}
  ${row('نرخ هر گرم طلا',c.rate)}
  ${row('اصل طلا',c.gold)}
  ${row('اجرت '+c.wage+'٪',c.ownWage)}
  ${row('سود ۰٪',0)}
  ${row('مالیات ۰٪',0)}
-
  <div class="line total">
  <span>قیمت نهایی</span>
  <span>${money(c.ownTotal)}</span>
  </div>
-
  </div>
 
  <div class="result">
-
  <h3>مقایسه با سایر طلافروشی‌ها</h3>
-
  ${textRow('وزن طلا',c.weight+' گرم')}
  ${row('اصل طلا',c.gold)}
  ${row('اجرت ('+c.otherWagePercent+' درصد)',c.otherWage)}
  ${row('سود ۷٫۵٪',c.otherProfit)}
  ${row('مالیات ۱۰٪',c.otherTax)}
-
  <div class="line total">
  <span>قیمت نهایی</span>
  <span>${money(c.otherTotal)}</span>
  </div>
-
  </div>
 
  <div class="result saving">
@@ -309,7 +279,6 @@ function calculate(){
  <br>
  ${money(c.saving)}
  </div>
-
  `;
 }
 
@@ -324,7 +293,13 @@ function createInvoice(){
  }
 
  const customerName =
-  prompt('نام مشتری (اختیاری):','') || 'مشتری گرامی';
+  prompt('نام مشتری:', '') || 'مشتری گرامی';
+
+ const productName =
+  prompt('نام کالا:', '') || 'طلای بدون عنوان';
+
+ const productDescription =
+  prompt('شرح کالا (اختیاری):', '') || '—';
 
  const invoiceNumber =
   'CH-' + new Date().getTime().toString().slice(-8);
@@ -344,7 +319,8 @@ function createInvoice(){
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>پیش‌فاکتور گالری طلای چه</title>
+<base href="https://mehdichehreghani12-png.github.io/gallery-che-calculator/">
+<title>پیش‌فاکتور گالری طلای چ</title>
 
 <style>
 *{box-sizing:border-box}
@@ -363,10 +339,17 @@ body{
  border:1px solid #e6dcc5;
  border-radius:14px
 }
+.logo{
+ display:block;
+ width:210px;
+ max-width:75%;
+ height:auto;
+ margin:0 auto 15px;
+}
 h1{
  text-align:center;
  color:#92702c;
- font-size:24px;
+ font-size:23px;
  margin:0 0 8px
 }
 .sub{
@@ -382,7 +365,13 @@ h1{
  background:#faf7ef;
  padding:12px;
  border-radius:8px;
- margin-bottom:18px
+ margin-bottom:18px;
+ line-height:2
+}
+.section-title{
+ color:#92702c;
+ margin-top:22px;
+ font-size:16px
 }
 table{
  width:100%;
@@ -391,7 +380,8 @@ table{
 }
 td{
  padding:12px 8px;
- border-bottom:1px solid #e9e3d7
+ border-bottom:1px solid #e9e3d7;
+ line-height:1.8
 }
 td:last-child{
  text-align:left;
@@ -438,8 +428,12 @@ td:last-child{
 
 <div class="paper">
 
+<img class="logo"
+ src="logo.jpg"
+ alt="لوگوی گالری طلای چ">
+
 <h1>گالری طلای «چ»</h1>
-<p class="sub">پیش‌فاکتور محاسبه قیمت طلا</p>
+<p class="sub">انتخابی به ظرافت تو | پیش‌فاکتور فروش</p>
 
 <div class="meta">
 <span>شماره: ${invoiceNumber}</span>
@@ -447,47 +441,53 @@ td:last-child{
 <span>مشتری: ${escapeHtml(customerName)}</span>
 </div>
 
-<table>
+<h3 class="section-title">مشخصات کالا</h3>
 
+<table>
+<tr>
+<td>نام کالا</td>
+<td>${escapeHtml(productName)}</td>
+</tr>
+<tr>
+<td>شرح کالا</td>
+<td>${escapeHtml(productDescription)}</td>
+</tr>
 <tr>
 <td>وزن طلا</td>
 <td>${c.weight.toLocaleString('fa-IR')} گرم</td>
 </tr>
-
 <tr>
 <td>نرخ هر گرم طلای ۱۸ عیار</td>
 <td>${money(c.rate)}</td>
 </tr>
-
 <tr>
 <td>اصل طلا</td>
 <td>${money(c.gold)}</td>
 </tr>
-
 <tr>
 <td>اجرت (${c.wage.toLocaleString('fa-IR')}٪)</td>
 <td>${money(c.ownWage)}</td>
 </tr>
-
 <tr>
 <td>سود</td>
 <td>${money(0)}</td>
 </tr>
-
 <tr>
 <td>مالیات</td>
 <td>${money(0)}</td>
 </tr>
-
 <tr class="total">
 <td>مبلغ نهایی پیش‌فاکتور</td>
 <td>${money(c.ownTotal)}</td>
 </tr>
-
 </table>
 
 <p class="note">
 این برگه پیش‌فاکتور و برآورد قیمت بر اساس نرخ نمایش‌داده‌شده در زمان صدور است؛ فاکتور رسمی یا رسید پرداخت محسوب نمی‌شود. مبلغ نهایی ممکن است با تغییر نرخ طلا یا شرایط معامله تغییر کند.
+</p>
+
+<p class="note" style="text-align:center">
+گالری طلای چ | دوستدار شما؛ چهرقانی
 </p>
 
 </div>
@@ -506,9 +506,8 @@ td:last-child{
  invoiceWindow.document.close();
 }
 
-// ایمن‌سازی نام مشتری
+// ایمن‌سازی متن‌های واردشده
 function escapeHtml(value){
-
  return String(value).replace(/[&<>"']/g, ch => ({
   '&':'&amp;',
   '<':'&lt;',
@@ -516,13 +515,11 @@ function escapeHtml(value){
   '"':'&quot;',
   "'":'&#39;'
  }[ch]));
-
 }
 
 // شروع برنامه
 loadRate();
 
 </script>
-
 </body>
 </html>
