@@ -212,18 +212,9 @@ function getCalculation(){
  const saving = otherTotal - ownTotal;
 
  return {
-  weight,
-  wage,
-  gold,
-  ownWage,
-  ownTotal,
-  otherWagePercent,
-  otherWage,
-  otherProfit,
-  otherTax,
-  otherTotal,
-  saving,
-  rate:goldRate
+  weight,wage,gold,ownWage,ownTotal,
+  otherWagePercent,otherWage,otherProfit,
+  otherTax,otherTotal,saving,rate:goldRate
  };
 }
 
@@ -284,7 +275,6 @@ function calculate(){
 
 // صدور پیش‌فاکتور
 function createInvoice(){
-
  const c = getCalculation();
 
  if(!c){
@@ -310,7 +300,7 @@ function createInvoice(){
  const invoiceWindow = window.open('', '_blank');
 
  if(!invoiceWindow){
-  alert('مرورگر پنجره پیش‌فاکتور را مسدود کرده است. اجازه باز شدن پنجره‌ها را فعال کنید و دوباره امتحان کنید.');
+  alert('مرورگر پنجره پیش‌فاکتور را مسدود کرده است. اجازه باز شدن پنجره‌ها را فعال کنید.');
   return;
  }
 
@@ -344,7 +334,7 @@ body{
  width:210px;
  max-width:75%;
  height:auto;
- margin:0 auto 15px;
+ margin:0 auto 15px
 }
 h1{
  text-align:center;
@@ -428,9 +418,7 @@ td:last-child{
 
 <div class="paper">
 
-<img class="logo"
- src="logo.jpg"
- alt="لوگوی گالری طلای چ">
+<img class="logo" src="logo.jpg" alt="لوگوی گالری طلای چ">
 
 <h1>گالری طلای «چ»</h1>
 <p class="sub">انتخابی به ظرافت تو | پیش‌فاکتور فروش</p>
